@@ -8,7 +8,7 @@ import { EnergyProfile, WaterByZone } from "@/components/overview/OverviewCharts
 import { cityKpis, citySummary, allSnapshots } from "@/lib/city";
 import { cityInsights } from "@/lib/insights";
 import { formatNumber } from "@/lib/format";
-import { CITY } from "@/data/meta";
+import { CITY, CITY_STATS, DATA_SOURCES } from "@/data/meta";
 
 const KPI_ICONS = [Car, Droplets, Zap, Building2];
 const KPI_ACCENTS = ["#338ced", "#22d3ee", "#d28e05", "#9887ef"];
@@ -26,7 +26,7 @@ export default function OverviewPage() {
         <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-cyan/10 blur-3xl" />
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <div className="label text-cyan/80">Басты бет · Қала цифрлық егізі</div>
+            <div className="label text-cyan/80">Басты бет · Қаланың цифрлық егізі</div>
             <h1 className="mt-1.5 text-2xl font-semibold tracking-tight sm:text-3xl">{CITY.name}</h1>
             <p className="mt-1 text-sm text-cyan">«Қызылорданың цифрлық болашағы»</p>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">
@@ -35,16 +35,19 @@ export default function OverviewPage() {
           </div>
           <dl className="grid grid-cols-3 gap-3 text-center sm:min-w-[360px]">
             <div className="rounded-lg border border-line bg-ink-900/60 px-3 py-2.5">
-              <dt className="text-[11px] text-muted">Демо аймақтар</dt>
+              <dt className="text-[11px] text-muted">Қала халқы</dt>
+              <dd className="font-mono text-xl font-semibold">{formatNumber(CITY_STATS.population)}</dd>
+              <dd className="text-[10px] text-faint">ҰСБ, {CITY_STATS.populationDate}</dd>
+            </div>
+            <div className="rounded-lg border border-line bg-ink-900/60 px-3 py-2.5">
+              <dt className="text-[11px] text-muted">2021 санақ</dt>
+              <dd className="font-mono text-xl font-semibold">{formatNumber(CITY_STATS.census2021)}</dd>
+              <dd className="text-[10px] text-faint">адам</dd>
+            </div>
+            <div className="rounded-lg border border-line bg-ink-900/60 px-3 py-2.5">
+              <dt className="text-[11px] text-muted">Аудандар</dt>
               <dd className="font-mono text-xl font-semibold">{summary.zones}</dd>
-            </div>
-            <div className="rounded-lg border border-line bg-ink-900/60 px-3 py-2.5">
-              <dt className="text-[11px] text-muted">Халық (шартты)</dt>
-              <dd className="font-mono text-xl font-semibold">{summary.populationK}<span className="text-xs text-muted"> мың</span></dd>
-            </div>
-            <div className="rounded-lg border border-line bg-ink-900/60 px-3 py-2.5">
-              <dt className="text-[11px] text-muted">Аумақ (шартты)</dt>
-              <dd className="font-mono text-xl font-semibold">{summary.areaKm2}<span className="text-xs text-muted"> км²</span></dd>
+              <dd className="text-[10px] text-faint">картада</dd>
             </div>
           </dl>
         </div>
@@ -108,12 +111,28 @@ export default function OverviewPage() {
           </ul>
           <div className="mt-3 border-t border-line pt-3">
             <StatusLegend />
-            <p className="mt-2 text-[11px] text-faint">Кептеліс индексі 0–100 · орташа жылдамдық {summary.transport.avgSpeed} км/сағ (симуляция)</p>
+            <p className="mt-2 text-[11px] text-faint">Кептеліс индексі 0–100 · орташа жылдамдық {summary.transport.avgSpeed} км/сағ (бағалау)</p>
           </div>
         </section>
         <WaterByZone />
         <EnergyProfile />
       </div>
+
+      <section className="card card-pad">
+        <h2 className="card-title mb-2">Деректер көздері</h2>
+        <ul className="grid gap-2 text-xs sm:grid-cols-2 xl:grid-cols-4">
+          {DATA_SOURCES.map((d) => (
+            <li key={d.name} className="rounded-lg border border-line bg-ink-900/60 p-2.5">
+              <a href={d.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-cyan hover:underline">{d.name}</a>
+              <p className="mt-0.5 text-muted">{d.what}</p>
+            </li>
+          ))}
+          <li className="rounded-lg border border-amber/30 bg-amber/[0.06] p-2.5 sm:col-span-2 xl:col-span-4">
+            <span className="font-semibold text-[#f2c14e]">Модельдік бағалау: </span>
+            <span className="text-muted">аудандар бойынша көлік, су, энергия және инфрақұрылым көрсеткіштері ашық деректер болмағандықтан есептік модель арқылы алынған. Ресми дереккөз қосылғанда автоматты түрде ауыстырылады.</span>
+          </li>
+        </ul>
+      </section>
 
       <section className="card card-pad flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="text-sm text-muted">

@@ -1,15 +1,16 @@
 import type { SeriesPoint, WaterStats, ZoneId } from "@/lib/types";
 import { hashString, mulberry32, round } from "@/lib/random";
 
-/** Simulated water indicators per demo zone (m³). Not utility meter readings. */
+/** Model-estimated water indicators per neighbourhood (m³). Not utility meter readings. */
 export const WATER: Record<ZoneId, WaterStats> = {
-  center: { zoneId: "center", dailyM3: 15800, lossPct: 17, networkKm: 92, wornPipesPct: 46, trendPct: 1.8 },
-  north: { zoneId: "north", dailyM3: 17600, lossPct: 14, networkKm: 104, wornPipesPct: 38, trendPct: 2.4 },
-  northeast: { zoneId: "northeast", dailyM3: 9100, lossPct: 9, networkKm: 61, wornPipesPct: 18, trendPct: 5.9 },
-  east: { zoneId: "east", dailyM3: 13200, lossPct: 21, networkKm: 70, wornPipesPct: 52, trendPct: 0.6 },
-  west: { zoneId: "west", dailyM3: 11400, lossPct: 19, networkKm: 88, wornPipesPct: 49, trendPct: 1.1 },
-  riverside: { zoneId: "riverside", dailyM3: 9800, lossPct: 12, networkKm: 57, wornPipesPct: 31, trendPct: 2.9 },
-  leftbank: { zoneId: "leftbank", dailyM3: 5200, lossPct: 7, networkKm: 39, wornPipesPct: 9, trendPct: 11.2 },
+  center: { zoneId: "center", dailyM3: 19800, lossPct: 18, networkKm: 96, wornPipesPct: 48, trendPct: 1.6 },
+  titov: { zoneId: "titov", dailyM3: 7400, lossPct: 21, networkKm: 58, wornPipesPct: 55, trendPct: 0.9 },
+  akmeshit: { zoneId: "akmeshit", dailyM3: 13100, lossPct: 15, networkKm: 49, wornPipesPct: 37, trendPct: 2.1 },
+  levyibereg: { zoneId: "levyibereg", dailyM3: 9300, lossPct: 16, networkKm: 44, wornPipesPct: 41, trendPct: 1.8 },
+  shugyla: { zoneId: "shugyla", dailyM3: 10900, lossPct: 13, networkKm: 31, wornPipesPct: 29, trendPct: 2.4 },
+  saulet: { zoneId: "saulet", dailyM3: 6600, lossPct: 9, networkKm: 26, wornPipesPct: 14, trendPct: 5.2 },
+  solzhagalau: { zoneId: "solzhagalau", dailyM3: 8400, lossPct: 7, networkKm: 52, wornPipesPct: 8, trendPct: 10.4 },
+  tasboget: { zoneId: "tasboget", dailyM3: 8100, lossPct: 22, networkKm: 63, wornPipesPct: 57, trendPct: 1.2 },
 };
 
 export type WaterPeriod = "daily" | "monthly";
@@ -71,6 +72,6 @@ export const WATER_INTEGRATION_STEPS = [
   },
   {
     title: "Валидация және сапа бақылауы",
-    text: "Бос мәндерді, аномалияларды және уақыт белгілерін тексеру; демо деректер мен расталған деректерді бөлек сақтау.",
+    text: "Бос мәндерді, аномалияларды және уақыт белгілерін тексеру; бағалау деректері мен расталған деректерді бөлек сақтау.",
   },
 ];

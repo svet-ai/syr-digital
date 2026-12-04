@@ -67,7 +67,7 @@ export function Topbar() {
         <div className="ml-auto flex items-center gap-4">
           <span className="hidden items-center gap-2 rounded-full border border-amber/40 bg-amber/10 px-3 py-1 text-[11px] font-semibold text-[#f2c14e] md:inline-flex">
             <span className="h-1.5 w-1.5 rounded-full bg-[#f2c14e]" />
-            ДЕМО ДЕРЕКТЕР
+            OSM + БАҒАЛАУ
           </span>
           <Clock />
         </div>
@@ -89,7 +89,7 @@ export function Topbar() {
               </button>
             </div>
             <NavLinks onNavigate={() => setOpen(false)} />
-            <p className="mt-auto text-[11px] text-muted">Барлық көрсеткіштер симуляцияланған демо деректер.</p>
+            <p className="mt-auto text-[11px] text-muted">Карта — OpenStreetMap; аудан көрсеткіштері — модельдік бағалау.</p>
           </div>
         </div>
       )}

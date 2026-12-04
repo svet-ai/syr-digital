@@ -1,7 +1,5 @@
-import type { FeatureCollection, LineString, Point, Polygon } from "geojson";
+import type { FeatureCollection, Point, Polygon } from "geojson";
 import { ZONES } from "@/data/zones";
-import { ROADS } from "@/data/transport";
-import { POIS } from "@/data/infrastructure";
 import { zoneSnapshot } from "@/lib/city";
 import { LEVEL_COLOR } from "@/lib/format";
 import type { LoadLevel, MapLayerKey, PoiKind, ZoneId } from "@/lib/types";
@@ -49,33 +47,6 @@ export function zonesGeoJSON(): FeatureCollection<Polygon> {
       props.c_all = "#22d3ee";
       return { type: "Feature", id: ZONES.indexOf(z) + 1, properties: props, geometry: { type: "Polygon", coordinates: [z.polygon] } };
     }),
-  };
-}
-
-export function roadsGeoJSON(): FeatureCollection<LineString> {
-  return {
-    type: "FeatureCollection",
-    features: ROADS.map((r) => ({
-      type: "Feature",
-      properties: { id: r.id, name: r.name, load: r.load, color: r.load >= 65 ? LEVEL_COLOR.high : r.load >= 45 ? LEVEL_COLOR.medium : LEVEL_COLOR.normal },
-      geometry: { type: "LineString", coordinates: r.path },
-    })),
-  };
-}
-
-/** Schematic utility networks connecting demo facilities (not real pipe/cable routes). */
-export function networksGeoJSON(): FeatureCollection<LineString> {
-  const hub = (id: string) => POIS.find((p) => p.id === id)!.position;
-  const line = (layer: string, coords: [number, number][]) => ({ type: "Feature" as const, properties: { layer }, geometry: { type: "LineString" as const, coordinates: coords } });
-  return {
-    type: "FeatureCollection",
-    features: [
-      line("water", [hub("w1"), [65.503, 44.861], [65.47, 44.85], hub("w2")]),
-      line("water", [[65.503, 44.861], [65.53, 44.845], hub("w3")]),
-      line("water", [[65.503, 44.861], [65.5, 44.83], hub("w4")]),
-      line("energy", [hub("e3"), hub("e1"), hub("e2")]),
-      line("energy", [hub("e1"), [65.505, 44.812], hub("e4")]),
-    ],
   };
 }
 

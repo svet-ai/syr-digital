@@ -9,9 +9,9 @@ export const metadata: Metadata = { title: "Интерактивті карта"
 export default function MapPage() {
   return (
     <>
-      <PageHeader eyebrow="Геокеңістіктік модуль" title="Интерактивті карта" subtitle="Қызылорда қаласының цифрлық егізі: демо аймақтар, көлік дәліздері, су және энергия желілерінің схемасы, инфрақұрылым нысандары." />
+      <PageHeader eyebrow="Геокеңістіктік модуль" title="Интерактивті карта" subtitle="Қызылорданың нақты картасы: OpenStreetMap көшелері мен 3D ғимараттары, қала аудандары, негізгі нысандар және көлік, су, энергия көрсеткіштері." />
       <div className="mb-4">
-        <DemoNotice text={`${DATASET_META.zonesNotice} Нысандардың орны мен көрсеткіштері иллюстрация үшін берілген.`} compact />
+        <DemoNotice text={`${DATASET_META.zonesNotice} Нысандардың орны — 2ГИС бойынша нақты; күй көрсеткіштері — бағалау.`} compact />
       </div>
       <MapExplorer />
     </>

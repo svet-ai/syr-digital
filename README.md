@@ -4,20 +4,20 @@
 
 SYR DIGITAL combines city geography, transport, water, energy and an AI urban-scenario simulator in one Kazakh-language web platform. It is built for a live hackathon demo and runs fully without external municipal data.
 
-> ⚠️ **All figures are simulated demonstration data.** Zones are illustrative demo areas, not official administrative boundaries. Nothing in the app is a measurement from Kyzylorda authorities or utilities, and every page says so.
+> **Data sources.** The map, streets and 3D buildings are real OpenStreetMap data (OpenFreeMap vector tiles, CARTO raster fallback). Neighbourhood names and facility locations are real (2GIS address listings). City population is the official estimate (366,878 on 01.01.2026; 2021 census 338,939). Per-neighbourhood transport, water, energy and infrastructure indicators are **model estimates**, because no open per-district data is published; the app labels them as estimates and never as official measurements.
 
 ## Features
 
 | Section | Route | What it does |
 |---|---|---|
 | Басты бет | `/` | Live Kyzylorda clock, 4 KPI cards (value, unit, trend, icon), clickable map preview, transport status, water/energy charts, rule-based insights panel |
-| Интерактивті карта | `/map` | MapLibre GL map centred on Kyzylorda: 7 GeoJSON demo zones, road corridors coloured by load, schematic water/energy networks, 20 custom markers with popups, layer switcher (Барлық / Көлік / Су / Энергия / Инфрақұрылым), basemap toggle, zone info panel with template insight and a link to the scenario simulator |
+| Интерактивті карта | `/map` | MapLibre GL map centred on Kyzylorda: 8 real Kyzylorda neighbourhoods (Орталық, Титов, Ақмешіт–Мерей, Левый Берег, Шұғыла, Саулет, Сол жағалау–Арай, Тасбөгет) with approximate boundaries, real OSM streets and 3D buildings, real facilities (railway station, bus station, akimat, hospitals, university, CHP plant, water utility) with popups, 2D/3D toggle, layer switcher (Барлық / Көлік / Су / Энергия / Инфрақұрылым), basemap toggle, zone info panel with template insight and a link to the scenario simulator |
 | Көлік жүйесі | `/transport` | Zone and period filters (тәулік / апта / ай), intensity chart, congestion by zone (click a bar to filter), multi-zone comparison, road corridor status, problem hotspots |
 | Су жүйесі | `/water` | Daily (30 days) and monthly (12 months) consumption in m³, loss % by zone, consumption vs loss comparison, risk areas, future integration plan |
 | Энергия | `/energy` | Hourly load profile and monthly MWh, substation peak load, high-consumption zones, energy-saving opportunities |
 | AI сценарийлері | `/scenarios` | Question + example prompts, 5 scenario categories, zone selector, parameter sliders, analysis via `POST /api/scenario`, before/after comparison, impact cards, recommendations, assumptions, limitations, disclaimer |
 | Есептер | `/reports` | City, transport, water, energy, infrastructure and last-scenario reports; CSV export per section or full report; PDF via the browser print dialog |
-| 3D модель | `/city-3d` | Stylised three.js city: blocks per zone, roads, water/energy networks, facilities, orbit/zoom, layer toggles, click a building to see its zone |
+| 3D модель | `/city-3d` | Real 3D city: OSM building footprints extruded by mapped height (MapLibre fill-extrusion), pitched camera, neighbourhood overlays and facilities |
 
 Every chart has a chart/table toggle. Status colours are always paired with an icon and a label.
 
@@ -31,7 +31,7 @@ Every chart has a chart/table toggle. Status colours are always paired with an i
 
 ## Tech stack
 
-Next.js 16 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS 4 · MapLibre GL JS 6 (CARTO dark / OpenStreetMap raster tiles) · Recharts 3 · three.js · `@google/genai` · Zod · Lucide icons.
+Next.js 16 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS 4 · MapLibre GL JS 6 (OpenFreeMap vector tiles with 3D buildings, CARTO raster fallback) · Recharts 3 · `@google/genai` · Zod · Lucide icons.
 
 ## Project structure
 
@@ -95,8 +95,8 @@ npm start
 
 ## Limitations
 
-- All data is simulated; there are no live traffic, water or energy feeds.
-- Demo zones and facility positions are illustrative, not official boundaries or real facility locations.
+- Per-neighbourhood indicators are model estimates; there are no live traffic, water or energy feeds yet.
+- Neighbourhood boundaries are approximate (no open official boundary data); names and anchor locations are real.
 - Scenario results (Gemini or local) are illustrative scenario assumptions, not validated forecasts.
 - Basemap tiles come from public CARTO / OSM tile servers; for heavy production traffic use your own tile provider.
 - PDF export uses the browser's "Save as PDF" print dialog.

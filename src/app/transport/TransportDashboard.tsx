@@ -24,7 +24,7 @@ function sumSeries(list: SeriesPoint[][]): SeriesPoint[] {
 export function TransportDashboard() {
   const [zone, setZone] = useState<ZoneId | "all">("all");
   const [period, setPeriod] = useState<TransportPeriod>("day");
-  const [compare, setCompare] = useState<ZoneId[]>(["center", "north", "riverside"]);
+  const [compare, setCompare] = useState<ZoneId[]>(["center", "akmeshit", "shugyla"]);
 
   const series = useMemo(() => (zone === "all" ? sumSeries(ZONES.map((z) => trafficSeries(z.id, period))) : trafficSeries(zone, period)), [zone, period]);
   const stats = zone === "all" ? null : TRANSPORT[zone];
@@ -59,13 +59,13 @@ export function TransportDashboard() {
         <MiniStat label="Кептеліс индексі" value={String(congestion)} unit="/ 100" sub={<StatusBadge level={loadLevel(congestion)} size="xs" />} />
         <MiniStat label="Орташа жылдамдық" value={String(speed)} unit="км/сағ" />
         <MiniStat label={period === "day" ? "Шыңдық сағат" : "Ең жүктелген күн"} value={peak.label} sub={<span className="text-[11px] text-muted">{formatNumber(peak.value)} {unit}</span>} />
-        <MiniStat label="Жол желісі" value={formatNumber(stats ? stats.roadKm : all.reduce((s, t) => s + t.roadKm, 0))} unit="км (демо)" sub={<span className="text-[11px] text-muted">{stats ? stats.busRoutes : all.reduce((s, t) => s + t.busRoutes, 0)} автобус маршруты</span>} />
+        <MiniStat label="Жол желісі" value={formatNumber(stats ? stats.roadKm : all.reduce((s, t) => s + t.roadKm, 0))} unit="км (бағалау)" sub={<span className="text-[11px] text-muted">{stats ? stats.busRoutes : all.reduce((s, t) => s + t.busRoutes, 0)} автобус маршруты</span>} />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[1.4fr_1fr]">
         <ChartCard
           title={`Қозғалыс қарқындылығы — ${zone === "all" ? "бүкіл қала" : getZone(zone).name}`}
-          subtitle={`${unit} · ${period === "day" ? "типтік жұмыс күні" : period === "week" ? "соңғы апта" : "соңғы 30 күн"} · симуляция`}
+          subtitle={`${unit} · ${period === "day" ? "типтік жұмыс күні" : period === "week" ? "соңғы апта" : "соңғы 30 күн"} · бағалау`}
           table={{ columns: [{ key: "label", label: "Кезең" }, { key: "value", label: unit }], rows: series }}
         >
           <AreaSeries data={series} unit={unit} color="#338ced" />
@@ -96,7 +96,7 @@ export function TransportDashboard() {
         <section className="card card-pad">
           <h2 className="card-title mb-3 flex items-center gap-2"><Route className="h-4 w-4 text-electric" /> Жол дәліздерінің күйі</h2>
           {roads.length === 0 ? (
-            <p className="text-sm text-muted">Бұл аймақта демо дәліздер жоқ.</p>
+            <p className="text-sm text-muted">Бұл ауданда негізгі көшелер тізімде жоқ.</p>
           ) : (
             <ul className="flex flex-col gap-2.5">
               {roads.map((r) => {

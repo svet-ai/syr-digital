@@ -12,7 +12,7 @@ import { CONDITION_LABEL, LEVEL_LABEL, RISK_LABEL, formatNumber, formatPct } fro
 import { toCsv, downloadText } from "@/lib/csv";
 import { clearLastScenario, loadLastScenario } from "@/lib/scenario/storage";
 import type { ScenarioResponse } from "@/lib/scenario/schema";
-import { DATASET_META, CITY } from "@/data/meta";
+import { DATASET_META, CITY, CITY_STATS } from "@/data/meta";
 
 type Row = Record<string, string | number>;
 interface Section {
@@ -30,7 +30,7 @@ function buildSections(): Section[] {
     {
       id: "overview",
       title: "1. Қалаға жалпы шолу",
-      description: `${CITY.name}: ${c.zones} демо аймақ, шартты халық саны ${c.populationK} мың адам, шартты аумақ ${c.areaKm2} км².`,
+      description: `${CITY.name}: халқы ${formatNumber(CITY_STATS.population)} адам (${CITY_STATS.populationDate}, ${CITY_STATS.populationSource}); модельденген ${c.zones} аудан.`,
       columns: [
         { key: "indicator", label: "Көрсеткіш" },
         { key: "value", label: "Мән" },
@@ -49,7 +49,7 @@ function buildSections(): Section[] {
     {
       id: "transport",
       title: "2. Көлік жүйесі бойынша есеп",
-      description: "Аймақтар бойынша шыңдық қарқындылық, кептеліс және жылдамдық (симуляция).",
+      description: "Аймақтар бойынша шыңдық қарқындылық, кептеліс және жылдамдық (бағалау).",
       columns: [
         { key: "zone", label: "Аймақ" },
         { key: "peak", label: "Шың, көлік/сағ" },
@@ -62,7 +62,7 @@ function buildSections(): Section[] {
     {
       id: "water",
       title: "3. Су жүйесі бойынша есеп",
-      description: "Аймақтар бойынша тәуліктік тұтыну және ықтимал шығын (симуляция).",
+      description: "Аймақтар бойынша тәуліктік тұтыну және ықтимал шығын (бағалау).",
       columns: [
         { key: "zone", label: "Аймақ" },
         { key: "daily", label: "Тұтыну, м³/тәул." },
@@ -75,7 +75,7 @@ function buildSections(): Section[] {
     {
       id: "energy",
       title: "4. Энергия жүйесі бойынша есеп",
-      description: "Аймақтар бойынша тұтыну, шыңдық жүктеме және LED үлесі (симуляция).",
+      description: "Аймақтар бойынша тұтыну, шыңдық жүктеме және LED үлесі (бағалау).",
       columns: [
         { key: "zone", label: "Аймақ" },
         { key: "daily", label: "МВт·сағ/тәул." },
@@ -88,7 +88,7 @@ function buildSections(): Section[] {
     {
       id: "infrastructure",
       title: "5. Инфрақұрылым жағдайы",
-      description: "Аймақтар бойынша жағдай индексі және әлеуметтік нысандар (симуляция).",
+      description: "Аймақтар бойынша жағдай индексі және әлеуметтік нысандар (бағалау).",
       columns: [
         { key: "zone", label: "Аймақ" },
         { key: "index", label: "Индекс /100" },

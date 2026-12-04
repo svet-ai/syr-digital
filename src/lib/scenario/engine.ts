@@ -72,7 +72,7 @@ function direction(score: number): "positive" | "mixed" | "negative" {
 }
 
 const COMMON_LIMITATIONS = [
-  "Нәтиже демонстрациялық деректерге және жеңілдетілген формулаларға негізделген.",
+  "Нәтиже модельдік бағалауларға және жеңілдетілген формулаларға негізделген.",
   "Бағалау ғылыми тұрғыда расталған болжам емес; нақты шешім үшін инженерлік зерттеу қажет.",
 ];
 
@@ -135,7 +135,7 @@ export function simulateLocally(req: ScenarioRequest): ScenarioResult {
         "Тұрғындарға тұтынуды бақылау қосымшасын ұсыну.",
       ];
       assumptions = [
-        `Қазіргі шығын деңгейі ${s.water.lossPct}% (демо дерек).`,
+        `Қазіргі шығын деңгейі ${s.water.lossPct}% (бағалау).`,
         "Құбырды ауыстыру сол учаскедегі шығынның ~65%-ын жояды.",
         "Ақылды есептегіштер тұтынуды шамамен 7%-ға азайтады.",
       ];
@@ -224,7 +224,7 @@ export function simulateLocally(req: ScenarioRequest): ScenarioResult {
     energyImpact: e,
     infrastructureImpact: i,
     recommendations,
-    assumptions: [...assumptions, "Бастапқы көрсеткіштер — SYR DIGITAL демо деректері."],
+    assumptions: [...assumptions, "Бастапқы көрсеткіштер — SYR DIGITAL модельдік бағалаулары."],
     limitations: [...COMMON_LIMITATIONS, "Маусымдық ауытқулар мен аймақтар арасындағы өзара әсер толық ескерілмеген."],
   };
 }

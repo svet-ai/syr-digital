@@ -144,7 +144,7 @@ export function ScenarioResultView({ data }: { data: ScenarioResponse }) {
       <div role="note" className="flex items-start gap-2.5 rounded-lg border border-line bg-ink-900/70 px-4 py-3 text-[12px] leading-relaxed text-muted">
         <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-cyan" />
         <p>
-          <b className="text-text">Ескерту:</b> {data.source === "gemini" ? "AI жасаған бағалаулар" : "Симуляция нәтижелері"} — шартты сценарийлік болжамдар, ғылыми тұрғыда расталған болжам емес. Нәтиже иллюстрациялық сипатта және енгізілген деректердің сапасына тәуелді. Бастапқы көрсеткіштер — демо деректер.
+          <b className="text-text">Ескерту:</b> {data.source === "gemini" ? "AI жасаған бағалаулар" : "Симуляция нәтижелері"} — шартты сценарийлік болжамдар, ғылыми тұрғыда расталған болжам емес. Нәтиже иллюстрациялық сипатта және енгізілген деректердің сапасына тәуелді. Бастапқы көрсеткіштер — модельдік бағалау.
         </p>
       </div>
     </div>

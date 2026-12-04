@@ -41,8 +41,8 @@ export function Sidebar() {
         <NavLinks />
       </div>
       <div className="rounded-lg border border-amber/40 bg-amber/10 p-3 text-[11.5px] leading-relaxed text-amber-200">
-        <div className="mb-1 font-semibold text-[#f2c14e]">Демо режим</div>
-        <p className="text-muted">Барлық көрсеткіштер симуляцияланған. Ресми өлшемдер емес.</p>
+        <div className="mb-1 font-semibold text-[#f2c14e]">Деректер көзі</div>
+        <p className="text-muted">Карта мен ғимараттар — OpenStreetMap. Халық — ҰСБ. Аудан көрсеткіштері — модельдік бағалау.</p>
       </div>
     </aside>
   );

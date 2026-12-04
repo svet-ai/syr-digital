@@ -6,7 +6,7 @@ import { Topbar } from "@/components/layout/Topbar";
 
 export const metadata: Metadata = {
   title: { default: "SYR DIGITAL — Қызылорданың цифрлық егізі", template: "%s · SYR DIGITAL" },
-  description: "Қызылорда қаласының цифрлық егізі: интерактивті карта, көлік, су, энергия және AI сценарийлері. Демонстрациялық MVP.",
+  description: "Қызылорда қаласының цифрлық егізі: интерактивті карта, көлік, су, энергия және AI сценарийлері. Хакатон MVP.",
   icons: { icon: "/icon.svg" },
 };
 
