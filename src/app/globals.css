@@ -1,0 +1,205 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink-950: #050b16;
+  --color-ink-900: #08111f;
+  --color-ink-850: #0b1626;
+  --color-ink-800: #0f1b2d;
+  --color-ink-700: #16263d;
+  --color-ink-600: #1f3350;
+  --color-ink-500: #2b4466;
+  --color-line: #1c2d45;
+  --color-text: #e6eef8;
+  --color-muted: #8ea3bd;
+  --color-faint: #5d7390;
+  --color-cyan: #22d3ee;
+  --color-cyan-soft: #0e7490;
+  --color-electric: #338ced;
+  --color-amber: #d28e05;
+  --color-good: #0aac23;
+  --color-warn: #fbb315;
+  --color-bad: #dc3c3d;
+
+  --font-sans: "Inter", "Segoe UI", "Roboto", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background: var(--color-ink-950);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background-image:
+    radial-gradient(circle at 15% -10%, rgba(34, 211, 238, 0.08), transparent 40%),
+    linear-gradient(rgba(34, 211, 238, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 211, 238, 0.025) 1px, transparent 1px);
+  background-size: auto, 32px 32px, 32px 32px;
+  background-attachment: fixed;
+}
+
+@utility card {
+  @apply rounded-xl border border-line bg-ink-850/85 backdrop-blur-sm;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.02) inset, 0 12px 32px -18px rgba(0, 0, 0, 0.7);
+}
+@utility card-pad {
+  @apply p-4 sm:p-5;
+}
+@utility card-title {
+  @apply text-sm font-semibold tracking-wide text-text;
+}
+@utility label {
+  @apply text-[11px] font-medium uppercase tracking-[0.08em] text-muted;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-cyan text-ink-950 hover:bg-cyan/85;
+  box-shadow: 0 0 24px -6px rgba(34, 211, 238, 0.6);
+}
+@utility btn-ghost {
+  @apply btn border border-line bg-ink-800 text-text hover:border-cyan/50 hover:bg-ink-700;
+}
+@utility chip {
+  @apply inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-cyan;
+}
+@utility chip-on {
+  @apply chip border-cyan/60 bg-cyan/15 text-cyan;
+}
+@utility chip-off {
+  @apply chip border-line bg-ink-800 text-muted hover:border-cyan/40 hover:text-text;
+}
+@utility input {
+  @apply w-full rounded-lg border border-line bg-ink-900 px-3 py-2 text-sm text-text placeholder:text-faint focus:border-cyan/60 focus:outline-none focus:ring-2 focus:ring-cyan/20;
+}
+@utility glow-dot {
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.15), 0 0 12px rgba(34, 211, 238, 0.8);
+}
+
+
+input[type="range"] {
+  accent-color: var(--color-cyan);
+}
+
+/* MapLibre dark tweaks */
+.maplibregl-ctrl-group {
+  background: var(--color-ink-800) !important;
+  border: 1px solid var(--color-line);
+}
+.maplibregl-ctrl-group button + button {
+  border-top-color: var(--color-line) !important;
+}
+.maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+  filter: invert(0.85);
+}
+.maplibregl-ctrl-attrib {
+  background: rgba(8, 17, 31, 0.75) !important;
+  color: var(--color-muted);
+  font-size: 10px;
+}
+.maplibregl-ctrl-attrib a {
+  color: var(--color-muted) !important;
+}
+.maplibregl-ctrl-attrib-button {
+  filter: invert(0.85);
+}
+.maplibregl-popup-content {
+  background: var(--color-ink-800);
+  color: var(--color-text);
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-family: var(--font-sans);
+}
+.maplibregl-popup-tip {
+  border-top-color: var(--color-ink-800) !important;
+  border-bottom-color: var(--color-ink-800) !important;
+}
+.maplibregl-popup-close-button {
+  color: var(--color-muted);
+  font-size: 16px;
+  padding: 0 6px;
+}
+
+.poi-marker {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  border: 2px solid var(--color-ink-950);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.poi-marker:hover,
+.poi-marker:focus-visible {
+  transform: scale(1.15);
+  outline: none;
+}
+.poi-marker svg {
+  width: 15px;
+  height: 15px;
+}
+.zone-label {
+  pointer-events: none;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #e6eef8;
+  text-shadow: 0 1px 3px #000, 0 0 8px #000;
+  white-space: nowrap;
+}
+
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(220, 60, 61, 0.55); }
+  100% { box-shadow: 0 0 0 12px rgba(220, 60, 61, 0); }
+}
+.poi-marker[data-status="high"] {
+  animation: pulse-ring 1.8s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poi-marker[data-status="high"] {
+    animation: none;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Print / PDF export */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #0b1626 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-area {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .card {
+    background: #fff !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+  .print-area * {
+    color: #0b1626 !important;
+  }
+}

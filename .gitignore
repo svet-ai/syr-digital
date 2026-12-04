@@ -1,0 +1,23 @@
+# dependencies
+/node_modules
+
+# next.js
+/.next/
+/out/
+next-env.d.ts
+*.tsbuildinfo
+
+# generated: MapLibre worker copied from node_modules
+/public/maplibre/
+
+# env files (never commit secrets)
+.env
+.env.local
+.env.*.local
+.env.development
+.env.production
+
+# misc
+.DS_Store
+npm-debug.log*
+.vercel
