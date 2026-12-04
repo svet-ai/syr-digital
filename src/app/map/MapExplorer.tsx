@@ -34,7 +34,7 @@ export function MapExplorer() {
                     <button type="button" onClick={() => setZone(z.id)} className="flex w-full items-center justify-between gap-2 rounded-lg border border-line bg-ink-900/60 px-3 py-2 text-left text-sm hover:border-cyan/40">
                       <span>
                         {z.name}
-                        <span className="block text-[11px] text-muted">{z.populationK} мың адам (шартты)</span>
+                        <span className="block text-[11px] text-muted">{z.populationK} мың адам (бағалау)</span>
                       </span>
                       <StatusBadge level={level} size="xs" />
                     </button>

@@ -35,7 +35,7 @@ export function OverviewMap() {
             <Link href={`/scenarios?zone=${s.id}`} className="ml-auto text-cyan hover:underline">Сценарий құру →</Link>
           </div>
         ) : (
-          <span className="text-muted">Аймақ таңдалмаған. Картадағы шартты аймақтардың бірін басыңыз.</span>
+          <span className="text-muted">Аймақ таңдалмаған. Картадағы аудандардың бірін басыңыз.</span>
         )}
       </div>
     </section>

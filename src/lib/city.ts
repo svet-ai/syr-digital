@@ -80,7 +80,7 @@ export function cityKpis(): KpiValue[] {
       unit: "/ 100 индекс",
       trendPct: i.trend,
       higherIsBetter: true,
-      hint: `${i.schools} мектеп · ${i.clinics} медициналық нысан (демо)`,
+      hint: `${i.schools} мектеп · ${i.clinics} медициналық нысан (бағалау)`,
     },
   ];
 }

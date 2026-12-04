@@ -131,7 +131,7 @@ export function ScenarioSimulator() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <ZoneSelect id="scenario-zone" label="Демо аймақ" value={zoneId} onChange={(v) => v !== "all" && setZoneId(v)} />
+            <ZoneSelect id="scenario-zone" label="Аудан" value={zoneId} onChange={(v) => v !== "all" && setZoneId(v)} />
           </div>
 
           <fieldset>
@@ -181,7 +181,7 @@ export function ScenarioSimulator() {
         {/* Baseline */}
         <aside className="card card-pad flex flex-col gap-3">
           <div>
-            <div className="label">Бастапқы деректер (демо)</div>
+            <div className="label">Бастапқы көрсеткіштер (бағалау)</div>
             <h2 className="mt-1 text-base font-semibold">{snap.name}</h2>
             <p className="text-xs text-muted">{snap.description}</p>
           </div>
@@ -204,7 +204,7 @@ export function ScenarioSimulator() {
             <div className="rounded-lg border border-line bg-ink-900/60 p-2.5">
               <dt className="text-muted">Инфрақұрылым</dt>
               <dd className="mt-0.5 font-mono text-base">{snap.infrastructure.conditionIndex}/100</dd>
-              <dd className="mt-1 text-[11px] text-muted">халық {snap.populationK} мың (шартты)</dd>
+              <dd className="mt-1 text-[11px] text-muted">халық {snap.populationK} мың (бағалау)</dd>
             </div>
           </dl>
           <div className="rounded-lg border border-line bg-ink-900/60 p-3 text-[11.5px] leading-relaxed text-muted">

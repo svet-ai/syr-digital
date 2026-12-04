@@ -47,11 +47,11 @@ export function WaterDashboard() {
         <MiniStat label="Тәуліктік тұтыну" value={formatNumber(daily)} unit="м³/тәул." />
         <MiniStat label="Айлық тұтыну (бағалау)" value={formatNumber((daily * 30.4) / 1000, 1)} unit="мың м³" />
         <MiniStat label="Ықтимал шығын" value={formatNumber(lossPct, 1)} unit="%" sub={<span className="text-[11px] text-muted">~{formatNumber(loss)} м³/тәул.</span>} />
-        <MiniStat label="Су желісі" value={formatNumber(network)} unit="км (демо)" />
+        <MiniStat label="Су желісі" value={formatNumber(network)} unit="км (бағалау)" />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[1.4fr_1fr]">
-        <ChartCard title={`Су тұтыну — ${zone === "all" ? "бүкіл қала" : getZone(zone).name}`} subtitle={`${unit} · симуляция`} table={{ columns: [{ key: "label", label: "Кезең" }, { key: "value", label: unit, digits: period === "daily" ? 0 : 1 }], rows: series }}>
+        <ChartCard title={`Су тұтыну — ${zone === "all" ? "бүкіл қала" : getZone(zone).name}`} subtitle={`${unit} · бағалау`} table={{ columns: [{ key: "label", label: "Кезең" }, { key: "value", label: unit, digits: period === "daily" ? 0 : 1 }], rows: series }}>
           <AreaSeries data={series} unit={unit} digits={period === "daily" ? 0 : 1} color="#22d3ee" />
         </ChartCard>
         <ChartCard title="Ықтимал су шығыны, %" subtitle="Желідегі есептік шығын үлесі · 15% — назар аудару шегі" table={{ columns: [{ key: "label", label: "Аймақ" }, { key: "value", label: "%" }], rows: lossData }}>
@@ -60,7 +60,7 @@ export function WaterDashboard() {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[1.4fr_1fr]">
-        <ChartCard title="Аймақтарды салыстыру: тұтыну және шығын" subtitle="м³/тәул. · демо" height={280} table={{ columns: [{ key: "label", label: "Аймақ" }, { key: "consumption", label: "Тұтыну, м³" }, { key: "loss", label: "Шығын, м³" }], rows: compareData }}>
+        <ChartCard title="Аймақтарды салыстыру: тұтыну және шығын" subtitle="м³/тәул. · бағалау" height={280} table={{ columns: [{ key: "label", label: "Аймақ" }, { key: "consumption", label: "Тұтыну, м³" }, { key: "loss", label: "Шығын, м³" }], rows: compareData }}>
           <GroupedBars data={compareData} series={[{ key: "consumption", name: "Тұтыну", color: "#338ced" }, { key: "loss", name: "Ықтимал шығын", color: "#d28e05" }]} unit="м³/тәул." />
         </ChartCard>
         <section className="card card-pad">

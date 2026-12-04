@@ -1,15 +1,16 @@
 import type { EnergyStats, SeriesPoint, ZoneId } from "@/lib/types";
 import { hashString, mulberry32, round } from "@/lib/random";
 
-/** Simulated electricity indicators per demo zone (MWh). Not grid operator data. */
+/** Model-estimated electricity indicators per neighbourhood (MWh). Not grid operator data. */
 export const ENERGY: Record<ZoneId, EnergyStats> = {
-  center: { zoneId: "center", dailyMWh: 212, peakLoadPct: 84, ledSharePct: 62, trendPct: 3.2 },
-  north: { zoneId: "north", dailyMWh: 176, peakLoadPct: 73, ledSharePct: 41, trendPct: 2.1 },
-  northeast: { zoneId: "northeast", dailyMWh: 98, peakLoadPct: 58, ledSharePct: 70, trendPct: 6.4 },
-  east: { zoneId: "east", dailyMWh: 264, peakLoadPct: 88, ledSharePct: 28, trendPct: 1.4 },
-  west: { zoneId: "west", dailyMWh: 121, peakLoadPct: 66, ledSharePct: 33, trendPct: 0.9 },
-  riverside: { zoneId: "riverside", dailyMWh: 104, peakLoadPct: 61, ledSharePct: 55, trendPct: 2.7 },
-  leftbank: { zoneId: "leftbank", dailyMWh: 57, peakLoadPct: 42, ledSharePct: 81, trendPct: 10.3 },
+  center: { zoneId: "center", dailyMWh: 236, peakLoadPct: 86, ledSharePct: 64, trendPct: 3.0 },
+  titov: { zoneId: "titov", dailyMWh: 71, peakLoadPct: 69, ledSharePct: 26, trendPct: 1.3 },
+  akmeshit: { zoneId: "akmeshit", dailyMWh: 132, peakLoadPct: 78, ledSharePct: 39, trendPct: 2.4 },
+  levyibereg: { zoneId: "levyibereg", dailyMWh: 104, peakLoadPct: 72, ledSharePct: 44, trendPct: 2.0 },
+  shugyla: { zoneId: "shugyla", dailyMWh: 109, peakLoadPct: 81, ledSharePct: 52, trendPct: 2.6 },
+  saulet: { zoneId: "saulet", dailyMWh: 76, peakLoadPct: 63, ledSharePct: 71, trendPct: 4.9 },
+  solzhagalau: { zoneId: "solzhagalau", dailyMWh: 118, peakLoadPct: 58, ledSharePct: 88, trendPct: 9.1 },
+  tasboget: { zoneId: "tasboget", dailyMWh: 79, peakLoadPct: 74, ledSharePct: 22, trendPct: 1.5 },
 };
 
 export type EnergyPeriod = "daily" | "monthly";

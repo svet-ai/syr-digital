@@ -8,12 +8,13 @@
 
 export type ZoneId =
   | "center"
-  | "north"
-  | "northeast"
-  | "east"
-  | "west"
-  | "riverside"
-  | "leftbank";
+  | "titov"
+  | "akmeshit"
+  | "levyibereg"
+  | "shugyla"
+  | "saulet"
+  | "solzhagalau"
+  | "tasboget";
 
 /** Where a dataset comes from. Only "demo" exists in this MVP. */
 export type DataSource = "demo" | "verified";
@@ -27,10 +28,12 @@ export interface Zone {
   name: string;
   shortName: string;
   description: string;
-  /** Polygon ring, [lng, lat], closed. Illustrative only, not an official boundary. */
+  /** Polygon ring, [lng, lat], closed. Approximate area around the real neighbourhood, not an official boundary. */
   polygon: LngLat[];
   center: LngLat;
-  /** Conditional population indicator, thousand people (simulated). */
+  /** Where the anchor location comes from. */
+  locationSource: string;
+  /** Estimated population, thousand people (model estimate; no official per-district figure published). */
   populationK: number;
   areaKm2: number;
   /** Dominant land use, for templates and the 3D scene. */
@@ -109,7 +112,6 @@ export interface RoadSegment {
   id: string;
   name: string;
   zoneIds: ZoneId[];
-  path: LngLat[];
   /** Load 0–100 at evening peak (simulated). */
   load: number;
   lengthKm: number;

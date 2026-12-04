@@ -54,7 +54,7 @@ export function EnergyDashboard() {
       <div className="grid gap-4 xl:grid-cols-[1.4fr_1fr]">
         <ChartCard
           title={`${period === "daily" ? "Тәуліктік жүктеме профилі" : "Айлық тұтыну"} — ${zone === "all" ? "бүкіл қала" : getZone(zone).name}`}
-          subtitle={`${unit} · ${period === "daily" ? `шың ${peak.label}` : `ең жоғары ай — ${peak.label}`} · симуляция`}
+          subtitle={`${unit} · ${period === "daily" ? `шың ${peak.label}` : `ең жоғары ай — ${peak.label}`} · бағалау`}
           table={{ columns: [{ key: "label", label: "Кезең" }, { key: "value", label: unit, digits: period === "daily" ? 1 : 0 }], rows: series }}
         >
           <AreaSeries data={series} unit={unit} digits={period === "daily" ? 1 : 0} color="#d28e05" />
@@ -65,7 +65,7 @@ export function EnergyDashboard() {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-3">
-        <ChartCard title="Аймақтар бойынша тұтыну" subtitle="МВт·сағ/тәул. · демо" table={{ columns: [{ key: "label", label: "Аймақ" }, { key: "value", label: "МВт·сағ/тәул." }], rows: byZone }}>
+        <ChartCard title="Аймақтар бойынша тұтыну" subtitle="МВт·сағ/тәул. · бағалау" table={{ columns: [{ key: "label", label: "Аймақ" }, { key: "value", label: "МВт·сағ/тәул." }], rows: byZone }}>
           <BarSeries data={byZone} unit="МВт·сағ/тәул." layout="vertical" colorFor={(d) => (zone !== "all" && d.key === zone ? "#22d3ee" : "#338ced")} onSelect={(k) => setZone(k as ZoneId)} />
         </ChartCard>
         <section className="card card-pad">
@@ -84,7 +84,7 @@ export function EnergyDashboard() {
         </section>
         <section className="card card-pad">
           <h2 className="card-title mb-1 flex items-center gap-2"><Leaf className="h-4 w-4 text-good" /> Үнемдеу мүмкіндіктері</h2>
-          <p className="mb-3 text-xs text-muted">Шартты есеп: жылына ~<b className="font-mono text-text">{formatNumber(totalSaving)}</b> МВт·сағ</p>
+          <p className="mb-3 text-xs text-muted">Шамамен есеп: жылына ~<b className="font-mono text-text">{formatNumber(totalSaving)}</b> МВт·сағ</p>
           {savings.length === 0 ? (
             <p className="text-sm text-muted">Бұл аймақ үшін шаблон бойынша ұсыныс табылмады.</p>
           ) : (

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Bot, Building2, Car, Droplets, Lightbulb, Users, X, Zap } from "lucide-react";
 import { zoneSnapshot } from "@/lib/city";
+import { getZone } from "@/data/zones";
 import { zoneInsights } from "@/lib/insights";
 import { CONDITION_LABEL, RISK_LABEL, formatNumber } from "@/lib/format";
 import type { ZoneId } from "@/lib/types";
@@ -33,6 +34,7 @@ export function ZonePanel({ zoneId, onClose }: { zoneId: ZoneId; onClose?: () =>
             <DemoTag />
           </div>
           <p className="mt-1 text-xs text-muted">{s.description}</p>
+          <p className="mt-1 text-[10.5px] text-faint">Орналасуы: {getZone(zoneId).locationSource}</p>
         </div>
         {onClose && (
           <button type="button" onClick={onClose} className="btn-ghost px-2 py-1.5" aria-label="Панельді жабу">
@@ -43,11 +45,11 @@ export function ZonePanel({ zoneId, onClose }: { zoneId: ZoneId; onClose?: () =>
 
       <div className="grid grid-cols-2 gap-2">
         <div className="rounded-lg border border-line bg-ink-900/60 px-3 py-2">
-          <div className="flex items-center gap-1.5 text-[11px] text-muted"><Users className="h-3.5 w-3.5" /> Халық (шартты)</div>
+          <div className="flex items-center gap-1.5 text-[11px] text-muted"><Users className="h-3.5 w-3.5" /> Халық (бағалау)</div>
           <div className="font-mono text-lg font-semibold">{s.populationK} <span className="text-xs font-normal text-muted">мың адам</span></div>
         </div>
         <div className="rounded-lg border border-line bg-ink-900/60 px-3 py-2">
-          <div className="text-[11px] text-muted">Аумағы (шартты)</div>
+          <div className="text-[11px] text-muted">Аумағы (шамамен)</div>
           <div className="font-mono text-lg font-semibold">{formatNumber(s.areaKm2, 1)} <span className="text-xs font-normal text-muted">км²</span></div>
         </div>
       </div>

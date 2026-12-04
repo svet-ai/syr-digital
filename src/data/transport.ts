@@ -1,15 +1,16 @@
 import type { LoadLevel, RoadSegment, SeriesPoint, TransportStats, ZoneId } from "@/lib/types";
 import { hashString, mulberry32, round } from "@/lib/random";
 
-/** Simulated transport indicators per demo zone. Not live GPS or sensor data. */
+/** Model-estimated transport indicators per neighbourhood. Not live GPS or sensor data. */
 export const TRANSPORT: Record<ZoneId, TransportStats> = {
-  center: { zoneId: "center", peakIntensity: 3150, congestionIndex: 78, avgSpeedKmh: 21, roadKm: 64, busRoutes: 14, trendPct: 4.1 },
-  north: { zoneId: "north", peakIntensity: 2480, congestionIndex: 63, avgSpeedKmh: 27, roadKm: 72, busRoutes: 9, trendPct: 2.6 },
-  northeast: { zoneId: "northeast", peakIntensity: 1620, congestionIndex: 47, avgSpeedKmh: 33, roadKm: 48, busRoutes: 5, trendPct: 6.8 },
-  east: { zoneId: "east", peakIntensity: 1940, congestionIndex: 58, avgSpeedKmh: 29, roadKm: 55, busRoutes: 4, trendPct: 1.2 },
-  west: { zoneId: "west", peakIntensity: 1380, congestionIndex: 36, avgSpeedKmh: 38, roadKm: 61, busRoutes: 6, trendPct: -0.8 },
-  riverside: { zoneId: "riverside", peakIntensity: 1710, congestionIndex: 52, avgSpeedKmh: 31, roadKm: 43, busRoutes: 6, trendPct: 3.3 },
-  leftbank: { zoneId: "leftbank", peakIntensity: 960, congestionIndex: 29, avgSpeedKmh: 44, roadKm: 37, busRoutes: 3, trendPct: 9.5 },
+  center: { zoneId: "center", peakIntensity: 3240, congestionIndex: 79, avgSpeedKmh: 21, roadKm: 58, busRoutes: 18, trendPct: 3.8 },
+  titov: { zoneId: "titov", peakIntensity: 1180, congestionIndex: 38, avgSpeedKmh: 37, roadKm: 41, busRoutes: 4, trendPct: 1.1 },
+  akmeshit: { zoneId: "akmeshit", peakIntensity: 2160, congestionIndex: 61, avgSpeedKmh: 28, roadKm: 36, busRoutes: 9, trendPct: 2.7 },
+  levyibereg: { zoneId: "levyibereg", peakIntensity: 1890, congestionIndex: 57, avgSpeedKmh: 30, roadKm: 33, busRoutes: 11, trendPct: 2.2 },
+  shugyla: { zoneId: "shugyla", peakIntensity: 1960, congestionIndex: 63, avgSpeedKmh: 27, roadKm: 24, busRoutes: 8, trendPct: 3.1 },
+  saulet: { zoneId: "saulet", peakIntensity: 1420, congestionIndex: 49, avgSpeedKmh: 32, roadKm: 21, busRoutes: 6, trendPct: 5.4 },
+  solzhagalau: { zoneId: "solzhagalau", peakIntensity: 1350, congestionIndex: 42, avgSpeedKmh: 39, roadKm: 46, busRoutes: 7, trendPct: 9.6 },
+  tasboget: { zoneId: "tasboget", peakIntensity: 1020, congestionIndex: 35, avgSpeedKmh: 40, roadKm: 52, busRoutes: 5, trendPct: 1.9 },
 };
 
 export function loadLevel(index: number): LoadLevel {
@@ -18,15 +19,16 @@ export function loadLevel(index: number): LoadLevel {
   return "normal";
 }
 
-/** Illustrative road corridors (schematic lines, not surveyed geometry). */
+/** Main streets of Kyzylorda (real names). Load values are model estimates. Geometry comes from OSM on the map. */
 export const ROADS: RoadSegment[] = [
-  { id: "r1", name: "Орталық магистраль (шартты)", zoneIds: ["west", "center", "east"], path: [[65.43, 44.848], [65.476, 44.848], [65.503, 44.847], [65.53, 44.844], [65.578, 44.842]], load: 82, lengthKm: 11.8 },
-  { id: "r2", name: "Солтүстік-оңтүстік дәліз (шартты)", zoneIds: ["north", "center", "riverside"], path: [[65.503, 44.885], [65.503, 44.861], [65.504, 44.847], [65.502, 44.834], [65.5, 44.816]], load: 71, lengthKm: 7.6 },
-  { id: "r3", name: "Солтүстік айналма жол (шартты)", zoneIds: ["west", "north", "northeast"], path: [[65.44, 44.872], [65.476, 44.876], [65.53, 44.874], [65.578, 44.872]], load: 49, lengthKm: 10.9 },
-  { id: "r4", name: "Жағалау жолы (шартты)", zoneIds: ["riverside"], path: [[65.459, 44.826], [65.5, 44.824], [65.545, 44.822]], load: 55, lengthKm: 6.9 },
-  { id: "r5", name: "Сол жағалауға өтетін көпір бағыты (шартты)", zoneIds: ["riverside", "leftbank"], path: [[65.502, 44.82], [65.502, 44.811], [65.501, 44.8], [65.5, 44.787]], load: 44, lengthKm: 3.8 },
-  { id: "r6", name: "Өнеркәсіптік көше (шартты)", zoneIds: ["east", "northeast"], path: [[65.555, 44.831], [65.555, 44.855], [65.556, 44.881]], load: 58, lengthKm: 5.7 },
-  { id: "r7", name: "Батыс көшесі (шартты)", zoneIds: ["west"], path: [[65.451, 44.837], [65.452, 44.856], [65.452, 44.875]], load: 32, lengthKm: 4.4 },
+  { id: "r1", name: "Абай даңғылы", zoneIds: ["center", "saulet"], load: 81, lengthKm: 6.2 },
+  { id: "r2", name: "Әйтеке би көшесі", zoneIds: ["center"], load: 74, lengthKm: 3.4 },
+  { id: "r3", name: "Желтоқсан көшесі", zoneIds: ["center", "solzhagalau"], load: 68, lengthKm: 4.1 },
+  { id: "r4", name: "Нұрсұлтан Назарбаев даңғылы", zoneIds: ["saulet", "solzhagalau"], load: 57, lengthKm: 5.8 },
+  { id: "r5", name: "Жахаев көшесі", zoneIds: ["center", "shugyla"], load: 62, lengthKm: 3.9 },
+  { id: "r6", name: "Әбілқайыр хан көшесі", zoneIds: ["akmeshit", "center"], load: 59, lengthKm: 4.6 },
+  { id: "r7", name: "Абуов көшесі", zoneIds: ["akmeshit", "levyibereg"], load: 47, lengthKm: 2.9 },
+  { id: "r8", name: "Сұлтан Бейбарыс көшесі", zoneIds: ["solzhagalau"], load: 38, lengthKm: 3.2 },
 ];
 
 export interface Hotspot {
@@ -39,11 +41,11 @@ export interface Hotspot {
 }
 
 export const TRANSPORT_HOTSPOTS: Hotspot[] = [
-  { id: "h1", zoneId: "center", name: "Орталық қиылыс №1 (демо)", issue: "Кешкі шыңда ұзақ бағдаршам циклі", delayMin: 9, load: 88 },
-  { id: "h2", zoneId: "center", name: "Базар маңы (демо)", issue: "Көшеде тұраққа қою салдарынан өткізу қабілеті төмен", delayMin: 7, load: 81 },
-  { id: "h3", zoneId: "north", name: "Солтүстік қиылыс (демо)", issue: "Мектеп маңында таңғы жүктеме", delayMin: 6, load: 72 },
-  { id: "h4", zoneId: "east", name: "Жүк көлігі бағыты (демо)", issue: "Ауыр жүк көлігінің қала ішімен өтуі", delayMin: 5, load: 64 },
-  { id: "h5", zoneId: "riverside", name: "Көпір алды учаскесі (демо)", issue: "Бір бағыттағы тар өткел", delayMin: 6, load: 69 },
+  { id: "h1", zoneId: "center", name: "Абай даңғылы – Әйтеке би көшесі маңы", issue: "Кешкі шыңда бағдаршам циклі ұзақ (бағалау)", delayMin: 9, load: 88 },
+  { id: "h2", zoneId: "center", name: "Теміржол вокзалы алаңы", issue: "Пойыз келу уақытында такси мен жеке көлік шоғырланады", delayMin: 7, load: 80 },
+  { id: "h3", zoneId: "shugyla", name: "Жахаев көшесі (Шұғыла тұсы)", issue: "Мектеп маңында таңғы жүктеме", delayMin: 6, load: 71 },
+  { id: "h4", zoneId: "akmeshit", name: "Әбілқайыр хан көшесі (Ақмешіт тұсы)", issue: "Көше бойына тұраққа қою өткізу қабілетін азайтады", delayMin: 6, load: 68 },
+  { id: "h5", zoneId: "solzhagalau", name: "Сол жағалауға өтетін көпір", issue: "Жұмыс басталар/аяқталар уақытта бір бағыттағы ағын", delayMin: 7, load: 74 },
 ];
 
 export type TransportPeriod = "day" | "week" | "month";
