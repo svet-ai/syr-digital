@@ -1,4 +1,4 @@
-import { Bot, Box, Car, Droplets, FileText, LayoutDashboard, Map, Zap, type LucideIcon } from "lucide-react";
+import { Bot, Box, Car, Droplets, FileText, LayoutDashboard, Map, Presentation, Zap, type LucideIcon } from "lucide-react";
 
 export interface NavItem {
   href: string;
@@ -15,6 +15,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/scenarios", label: "AI сценарийлері", icon: Bot },
   { href: "/reports", label: "Есептер", icon: FileText },
   { href: "/city-3d", label: "3D модель", icon: Box },
+  { href: "/presentation", label: "Презентация", icon: Presentation },
 ];
 
 export function isActive(pathname: string, href: string): boolean {
