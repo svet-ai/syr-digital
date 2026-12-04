@@ -48,12 +48,60 @@ export class GeminiError extends Error {
 function classify(err: unknown): GeminiError {
   if (err instanceof ApiError) {
     const msg = (err.message || "").slice(0, 300);
-    if (err.status === 401 || err.status === 403 || /API key|API_KEY/i.test(msg)) return new GeminiError(msg, "auth", err.status);
+    if (err.status === 401 || err.status === 403 || /API key not valid|API_KEY_INVALID/i.test(msg)) return new GeminiError(msg, "auth", err.status);
     if (err.status === 429) return new GeminiError(msg, "quota", err.status);
-    if (err.status === 404 || /not found|not supported|is not available/i.test(msg)) return new GeminiError(msg, "model", err.status);
+    // Only a real "this model does not exist" counts as a model error. A 400 such as
+    // "thinking level is not supported" is a config problem and is retried without it.
+    if (err.status === 404 || /models\/[\w.-]+ is not found|model .*not found|unknown model/i.test(msg)) return new GeminiError(msg, "model", err.status);
     return new GeminiError(msg, "api", err.status);
   }
   return new GeminiError(err instanceof Error ? `${err.name}: ${err.message}`.slice(0, 300) : "Gemini request failed", "api");
+}
+
+/* ---------- Model discovery ---------- */
+
+const DISCOVERY_TTL_MS = 60 * 60 * 1000;
+let discovered: { at: number; models: string[] } | null = null;
+
+function versionOf(name: string): number {
+  const m = name.match(/gemini-(\d+(?:\.\d+)?)/);
+  return m ? Number(m[1]) : 0;
+}
+
+/** Lower is better: stable Flash, then stable Flash-Lite, then aliases, then previews. */
+function rank(name: string): number {
+  const preview = /preview|exp/.test(name);
+  const lite = /lite/.test(name);
+  const alias = /latest/.test(name);
+  return (preview ? 4 : 0) + (alias ? 2 : 0) + (lite ? 1 : 0);
+}
+
+/**
+ * Asks the API which models this key can use and keeps the text Flash models
+ * that support generateContent. Cached for an hour; returns [] on failure.
+ */
+async function discoverModels(ai: GoogleGenAI, timeoutMs: number): Promise<string[]> {
+  if (discovered && Date.now() - discovered.at < DISCOVERY_TTL_MS) return discovered.models;
+  try {
+    const pager = await ai.models.list({ config: { pageSize: 200, queryBase: true, httpOptions: { timeout: timeoutMs } } });
+    const names: string[] = [];
+    for await (const m of pager) {
+      const name = (m.name ?? "").replace(/^models\//, "");
+      const actions = m.supportedActions ?? [];
+      if (!/^gemini-.*flash/.test(name)) continue;
+      if (actions.length && !actions.includes("generateContent")) continue;
+      if (/image|tts|audio|live|native|embedding|thinking|computer|robotics|8b/.test(name)) continue;
+      names.push(name);
+      if (names.length > 300) break;
+    }
+    names.sort((a, b) => rank(a) - rank(b) || versionOf(b) - versionOf(a) || a.length - b.length);
+    discovered = { at: Date.now(), models: names };
+    console.info(`[api/scenario] available flash models: ${names.slice(0, 6).join(", ") || "none"}`);
+    return names;
+  } catch (err) {
+    console.warn(`[api/scenario] model list failed: ${classify(err).message.slice(0, 160)}`);
+    return [];
+  }
 }
 
 /** The model actually used for the last successful call. */
@@ -104,8 +152,17 @@ infrastructureImpact: "${base.infrastructure.metric}", "${base.infrastructure.un
 export async function runGeminiScenario(req: ScenarioRequest, zone: ZoneSnapshot, base: Baseline): Promise<ScenarioResult> {
   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY?.trim() });
   const prompt = buildPrompt(req, zone, base);
-  const models = Array.from(new Set([geminiModel(), ...FALLBACK_MODELS]));
   const deadline = Date.now() + TOTAL_BUDGET_MS;
+  const available = await discoverModels(ai, 6_000);
+  const configured = process.env.GEMINI_MODEL?.trim();
+  let models: string[];
+  if (available.length) {
+    // Use GEMINI_MODEL only if this key can actually use it; otherwise ignore it.
+    if (configured && !available.includes(configured)) console.warn(`[api/scenario] GEMINI_MODEL "${configured}" is not available for this key, ignoring it`);
+    models = Array.from(new Set([...(configured && available.includes(configured) ? [configured] : []), ...available])).slice(0, 4);
+  } else {
+    models = Array.from(new Set([geminiModel(), ...FALLBACK_MODELS]));
+  }
   let lastError: GeminiError | null = null;
 
   for (const model of models) {
@@ -144,7 +201,7 @@ export async function runGeminiScenario(req: ScenarioRequest, zone: ZoneSnapshot
         // Wrong key or quota: other models will fail the same way.
         if (lastError.kind === "auth" || lastError.kind === "quota") throw lastError;
         // Config rejected (400): retry the same model without schema/thinking settings.
-        if (strict && lastError.status === 400) continue;
+        if (strict && lastError.status === 400 && lastError.kind !== "model") continue;
         // Missing model, timeout, 5xx overload or bad output: try the next model.
         break;
       } finally {
