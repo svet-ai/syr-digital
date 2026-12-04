@@ -3,7 +3,7 @@ import { getZone } from "@/data/zones";
 import { getCategory } from "@/data/scenarios";
 import { zoneSnapshot } from "@/lib/city";
 import { baselineFor, normalizeResult, simulateLocally } from "@/lib/scenario/engine";
-import { GeminiError, geminiConfigured, geminiModel, runGeminiScenario } from "@/lib/scenario/gemini";
+import { GeminiError, geminiConfigured, lastUsedModel, runGeminiScenario } from "@/lib/scenario/gemini";
 import { ScenarioRequestSchema, type ScenarioErrorResponse, type ScenarioResponse } from "@/lib/scenario/schema";
 
 export const runtime = "nodejs";
@@ -64,22 +64,25 @@ export async function POST(req: NextRequest) {
       const body: ScenarioResponse = {
         ok: true,
         source: "gemini",
-        model: geminiModel(),
+        model: lastUsedModel(),
         generatedAt,
         input: meta,
         result: normalizeResult(ai, base),
       };
       return NextResponse.json(body, { headers: { "Cache-Control": "no-store" } });
     } catch (err) {
-      const kind = err instanceof GeminiError ? err.kind : "api";
-      // Log only the failure category, never the user's question or the key.
-      console.warn(`[api/scenario] Gemini unavailable (${kind}); using local simulation.`);
-      const notice =
-        kind === "timeout"
-          ? "AI уақытша қолжетімсіз: Gemini жауап беру уақыты асып кетті. Төменде жергілікті симуляция нәтижесі көрсетілген."
-          : kind === "invalid_output"
-            ? "AI жауабы тексеруден өтпеді. Төменде жергілікті симуляция нәтижесі көрсетілген."
-            : "AI уақытша қолжетімсіз. Төменде жергілікті симуляция нәтижесі көрсетілген.";
+      const e = err instanceof GeminiError ? err : new GeminiError("unknown", "api");
+      // Log only the failure category, HTTP status and provider message (no user question, no key).
+      console.warn(`[api/scenario] Gemini failed: kind=${e.kind} status=${e.status ?? "-"} msg=${e.message}`);
+      const reason: Record<string, string> = {
+        timeout: "Gemini жауап беру уақыты асып кетті",
+        auth: "Gemini API кілті жарамсыз немесе бұл жобаға рұқсат жоқ (Vercel-дегі GEMINI_API_KEY мәнін тексеріңіз)",
+        quota: "Gemini API лимиті таусылды (429), біраздан кейін қайталаңыз",
+        model: "көрсетілген Gemini моделі қолжетімсіз (GEMINI_MODEL мәнін тексеріңіз немесе өшіріңіз)",
+        invalid_output: "AI жауабы тексеруден өтпеді",
+        api: `Gemini API қатесі${e.status ? ` (${e.status})` : ""}`,
+      };
+      const notice = `AI уақытша қолжетімсіз: ${reason[e.kind]}. Төменде жергілікті симуляция нәтижесі көрсетілген.`;
       const body: ScenarioResponse = { ok: true, source: "local", notice, generatedAt, input: meta, result: normalizeResult(simulateLocally(input), base) };
       return NextResponse.json(body, { headers: { "Cache-Control": "no-store" } });
     }
