@@ -8,7 +8,7 @@ import { ScenarioRequestSchema, type ScenarioErrorResponse, type ScenarioRespons
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 const MAX_BODY_BYTES = 8_000;
 const RATE_LIMIT = 12; // requests per minute per client (best-effort, per server instance)

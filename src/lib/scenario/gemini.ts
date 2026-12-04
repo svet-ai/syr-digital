@@ -2,16 +2,27 @@
  * Server-only Gemini integration. Imported exclusively from the
  * /api/scenario route handler, so the API key never reaches the browser.
  */
-import { ApiError, GoogleGenAI } from "@google/genai";
+import { ApiError, GoogleGenAI, ThinkingLevel, type ThinkingConfig } from "@google/genai";
 import type { ZoneSnapshot } from "@/lib/city";
 import { getCategory } from "@/data/scenarios";
 import { SCENARIO_RESULT_JSON_SCHEMA, ScenarioResultSchema, type ScenarioRequest, type ScenarioResult } from "./schema";
 import type { Baseline } from "./engine";
 
 export const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
-/** Tried in order when the configured model is unavailable (404 / unsupported). */
-const FALLBACK_MODELS = ["gemini-3.8-flash", "gemini-flash-latest", "gemini-3.5-flash-lite", "gemini-2.5-flash"];
-const TIMEOUT_MS = 25_000;
+/**
+ * Tried in order when the configured model is unavailable, overloaded (5xx)
+ * or too slow. A Flash-Lite model comes early because it answers fastest.
+ */
+const FALLBACK_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-flash-latest", "gemini-2.5-flash"];
+/** Whole request budget; the route's maxDuration is 60 s. */
+const TOTAL_BUDGET_MS = 50_000;
+/** One attempt may use at most this long before we move to a faster model. */
+const ATTEMPT_MS = 20_000;
+
+/** Minimal thinking keeps latency low (thinking-heavy calls caused 504s). */
+function thinkingFor(model: string): ThinkingConfig {
+  return /^gemini-2/.test(model) ? { thinkingBudget: 0 } : { thinkingLevel: ThinkingLevel.MINIMAL };
+}
 
 export function geminiConfigured(): boolean {
   const key = process.env.GEMINI_API_KEY?.trim();
@@ -59,7 +70,7 @@ const SYSTEM_INSTRUCTION = `Сен — Қызылорда қаласының ц�
 - "before" мәндері берілген бастапқы мәндерге дәл тең болуы керек. "after" — сценарийден кейінгі шартты бағалау.
 - Кептеліс индексі төмендесе — жақсару; инфрақұрылым индексі өссе — жақсару.
 - estimatedImpact.score: -100 (өте теріс) мен +100 (өте оң) аралығы.
-- recommendations, assumptions, limitations — әрқайсысы 3–5 қысқа сөйлем.
+- Қысқа жаз: summary 2–3 сөйлем; recommendations, assumptions, limitations — әрқайсысы 3 қысқа сөйлем.
 - Жауапты тек берілген JSON схемасы бойынша қайтар.`;
 
 function buildPrompt(req: ScenarioRequest, zone: ZoneSnapshot, base: Baseline): string {
@@ -94,42 +105,48 @@ export async function runGeminiScenario(req: ScenarioRequest, zone: ZoneSnapshot
   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY?.trim() });
   const prompt = buildPrompt(req, zone, base);
   const models = Array.from(new Set([geminiModel(), ...FALLBACK_MODELS]));
-  const deadline = Date.now() + TIMEOUT_MS;
+  const deadline = Date.now() + TOTAL_BUDGET_MS;
   let lastError: GeminiError | null = null;
 
   for (const model of models) {
-    // First try strict structured output; if the API rejects the schema (400), retry with plain JSON mode.
-    for (const useSchema of [true, false]) {
+    // First try strict structured output with minimal thinking. If the API
+    // rejects that config (400), retry the same model in plain JSON mode.
+    for (const strict of [true, false]) {
       const remaining = deadline - Date.now();
-      if (remaining < 2_000) throw lastError ?? new GeminiError("Gemini request timed out", "timeout");
+      if (remaining < 3_000) throw lastError ?? new GeminiError("Gemini request timed out", "timeout");
+      const budget = Math.min(ATTEMPT_MS, remaining);
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), remaining);
+      const timer = setTimeout(() => controller.abort(), budget);
       try {
         const response = await ai.models.generateContent({
           model,
           contents: prompt,
           config: {
-            systemInstruction: SYSTEM_INSTRUCTION + (useSchema ? "" : `\nJSON схемасы:\n${JSON.stringify(SCENARIO_RESULT_JSON_SCHEMA)}`),
+            systemInstruction: SYSTEM_INSTRUCTION + (strict ? "" : `\nJSON схемасы:\n${JSON.stringify(SCENARIO_RESULT_JSON_SCHEMA)}`),
             responseMimeType: "application/json",
-            ...(useSchema ? { responseJsonSchema: SCENARIO_RESULT_JSON_SCHEMA } : {}),
+            ...(strict ? { responseJsonSchema: SCENARIO_RESULT_JSON_SCHEMA, thinkingConfig: thinkingFor(model) } : {}),
             temperature: 0.4,
-            maxOutputTokens: 8192,
+            maxOutputTokens: 4096,
             abortSignal: controller.signal,
-            httpOptions: { timeout: remaining },
+            httpOptions: { timeout: budget, retryOptions: { attempts: 1 } },
           },
         });
         const result = parseResult(response.text);
         lastModel = model;
         return result;
       } catch (err) {
-        if (controller.signal.aborted) throw new GeminiError("Gemini request timed out", "timeout");
-        lastError = err instanceof GeminiError ? err : classify(err);
+        lastError = controller.signal.aborted
+          ? new GeminiError(`Gemini (${model}) did not answer within ${Math.round(budget / 1000)} s`, "timeout")
+          : err instanceof GeminiError
+            ? err
+            : classify(err);
+        console.warn(`[api/scenario] attempt failed: model=${model} strict=${strict} kind=${lastError.kind} status=${lastError.status ?? "-"}`);
         // Wrong key or quota: other models will fail the same way.
         if (lastError.kind === "auth" || lastError.kind === "quota") throw lastError;
-        // Model missing: skip straight to the next model.
-        if (lastError.kind === "model") break;
-        // Schema rejected (400): retry same model without schema; otherwise next model.
-        if (!(useSchema && lastError.status === 400)) break;
+        // Config rejected (400): retry the same model without schema/thinking settings.
+        if (strict && lastError.status === 400) continue;
+        // Missing model, timeout, 5xx overload or bad output: try the next model.
+        break;
       } finally {
         clearTimeout(timer);
       }

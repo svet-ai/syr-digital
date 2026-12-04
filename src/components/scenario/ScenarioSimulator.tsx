@@ -15,7 +15,7 @@ import { ZoneSelect } from "@/components/ui/Controls";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ScenarioResultView } from "./ScenarioResultView";
 
-const CLIENT_TIMEOUT_MS = 40_000;
+const CLIENT_TIMEOUT_MS = 58_000;
 
 function isCategory(v: string | null): v is ScenarioCategory {
   return !!v && SCENARIO_CATEGORIES.some((c) => c.id === v);
