@@ -2,13 +2,15 @@
  * Server-only Gemini integration. Imported exclusively from the
  * /api/scenario route handler, so the API key never reaches the browser.
  */
-import { GoogleGenAI } from "@google/genai";
+import { ApiError, GoogleGenAI } from "@google/genai";
 import type { ZoneSnapshot } from "@/lib/city";
 import { getCategory } from "@/data/scenarios";
 import { SCENARIO_RESULT_JSON_SCHEMA, ScenarioResultSchema, type ScenarioRequest, type ScenarioResult } from "./schema";
 import type { Baseline } from "./engine";
 
-export const DEFAULT_GEMINI_MODEL = "gemini-flash-latest";
+export const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
+/** Tried in order when the configured model is unavailable (404 / unsupported). */
+const FALLBACK_MODELS = ["gemini-3.8-flash", "gemini-flash-latest", "gemini-3.5-flash-lite", "gemini-2.5-flash"];
 const TIMEOUT_MS = 25_000;
 
 export function geminiConfigured(): boolean {
@@ -20,13 +22,33 @@ export function geminiModel(): string {
   return process.env.GEMINI_MODEL?.trim() || DEFAULT_GEMINI_MODEL;
 }
 
+export type GeminiFailure = "timeout" | "api" | "invalid_output" | "auth" | "quota" | "model";
+
 export class GeminiError extends Error {
   constructor(
     message: string,
-    readonly kind: "timeout" | "api" | "invalid_output",
+    readonly kind: GeminiFailure,
+    readonly status?: number,
   ) {
     super(message);
   }
+}
+
+function classify(err: unknown): GeminiError {
+  if (err instanceof ApiError) {
+    const msg = (err.message || "").slice(0, 300);
+    if (err.status === 401 || err.status === 403 || /API key|API_KEY/i.test(msg)) return new GeminiError(msg, "auth", err.status);
+    if (err.status === 429) return new GeminiError(msg, "quota", err.status);
+    if (err.status === 404 || /not found|not supported|is not available/i.test(msg)) return new GeminiError(msg, "model", err.status);
+    return new GeminiError(msg, "api", err.status);
+  }
+  return new GeminiError(err instanceof Error ? `${err.name}: ${err.message}`.slice(0, 300) : "Gemini request failed", "api");
+}
+
+/** The model actually used for the last successful call. */
+let lastModel = "";
+export function lastUsedModel(): string {
+  return lastModel || geminiModel();
 }
 
 const SYSTEM_INSTRUCTION = `Сен — Қызылорда қаласының цифрлық егізі SYR DIGITAL платформасындағы қала жоспарлау сценарийлерінің талдаушысысың.
@@ -69,41 +91,65 @@ infrastructureImpact: "${base.infrastructure.metric}", "${base.infrastructure.un
 }
 
 export async function runGeminiScenario(req: ScenarioRequest, zone: ZoneSnapshot, base: Baseline): Promise<ScenarioResult> {
-  const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
-  let text: string | undefined;
-  try {
-    const response = await ai.models.generateContent({
-      model: geminiModel(),
-      contents: buildPrompt(req, zone, base),
-      config: {
-        systemInstruction: SYSTEM_INSTRUCTION,
-        responseMimeType: "application/json",
-        responseJsonSchema: SCENARIO_RESULT_JSON_SCHEMA,
-        temperature: 0.4,
-        maxOutputTokens: 4096,
-        abortSignal: controller.signal,
-        httpOptions: { timeout: TIMEOUT_MS },
-      },
-    });
-    text = response.text;
-  } catch (err) {
-    if (controller.signal.aborted) throw new GeminiError("Gemini request timed out", "timeout");
-    // Do not forward provider error bodies (they can echo request details).
-    throw new GeminiError(err instanceof Error ? err.name : "Gemini request failed", "api");
-  } finally {
-    clearTimeout(timer);
-  }
+  const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY?.trim() });
+  const prompt = buildPrompt(req, zone, base);
+  const models = Array.from(new Set([geminiModel(), ...FALLBACK_MODELS]));
+  const deadline = Date.now() + TIMEOUT_MS;
+  let lastError: GeminiError | null = null;
 
+  for (const model of models) {
+    // First try strict structured output; if the API rejects the schema (400), retry with plain JSON mode.
+    for (const useSchema of [true, false]) {
+      const remaining = deadline - Date.now();
+      if (remaining < 2_000) throw lastError ?? new GeminiError("Gemini request timed out", "timeout");
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), remaining);
+      try {
+        const response = await ai.models.generateContent({
+          model,
+          contents: prompt,
+          config: {
+            systemInstruction: SYSTEM_INSTRUCTION + (useSchema ? "" : `\nJSON схемасы:\n${JSON.stringify(SCENARIO_RESULT_JSON_SCHEMA)}`),
+            responseMimeType: "application/json",
+            ...(useSchema ? { responseJsonSchema: SCENARIO_RESULT_JSON_SCHEMA } : {}),
+            temperature: 0.4,
+            maxOutputTokens: 8192,
+            abortSignal: controller.signal,
+            httpOptions: { timeout: remaining },
+          },
+        });
+        const result = parseResult(response.text);
+        lastModel = model;
+        return result;
+      } catch (err) {
+        if (controller.signal.aborted) throw new GeminiError("Gemini request timed out", "timeout");
+        lastError = err instanceof GeminiError ? err : classify(err);
+        // Wrong key or quota: other models will fail the same way.
+        if (lastError.kind === "auth" || lastError.kind === "quota") throw lastError;
+        // Model missing: skip straight to the next model.
+        if (lastError.kind === "model") break;
+        // Schema rejected (400): retry same model without schema; otherwise next model.
+        if (!(useSchema && lastError.status === 400)) break;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+  }
+  throw lastError ?? new GeminiError("Gemini request failed", "api");
+}
+
+function parseResult(text: string | undefined): ScenarioResult {
   if (!text) throw new GeminiError("Empty Gemini response", "invalid_output");
   let json: unknown;
   try {
-    json = JSON.parse(text);
+    json = JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g, ""));
   } catch {
     throw new GeminiError("Gemini response is not valid JSON", "invalid_output");
   }
   const parsed = ScenarioResultSchema.safeParse(json);
-  if (!parsed.success) throw new GeminiError("Gemini response failed validation", "invalid_output");
+  if (!parsed.success) {
+    const where = parsed.error.issues.slice(0, 3).map((i) => i.path.join(".")).join(", ");
+    throw new GeminiError(`Gemini response failed validation (${where})`, "invalid_output");
+  }
   return parsed.data;
 }

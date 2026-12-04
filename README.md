@@ -72,7 +72,7 @@ npm start
 | Name | Required | Description |
 |---|---|---|
 | `GEMINI_API_KEY` | No | Google Gemini API key. Without it the simulator uses local simulation mode. |
-| `GEMINI_MODEL` | No | Gemini model id. Default: `gemini-flash-latest`. |
+| `GEMINI_MODEL` | No | Gemini model id. Default: `gemini-3.8-flash` (falls back to other Flash models automatically if unavailable). |
 
 `.env.local` is git-ignored. `.env.example` contains placeholders only. Never commit real keys.
 
